@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공주님 소집령</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 단톡방 친구 4명끼리 쓰는 말랑하고 귀여운 공주 다이어리
+   IDEA: 리본 달린 레이스 액자 속 공주님 스케줄 수첩
+   PICTURE: 달력 자체가 주인공. 4명 다 되는 날엔 왕관이 뜸
+   COLOUR and TYPE: 우유빛 핑크 바탕, 블랙 리본 포인트, 4명 각자 색 / Gaegu + Gowun Dodum
+   LAYOUT: 액자 헤더 → 나는 누구 → 달력 → 추천 날짜, 날짜 누르면 아래서 시트가 올라옴 */
+:root{color-scheme:light;--bg:#fff4f8;--ink:#3b2431;--soft:#a07a8c;--pink:#ffb3cf;--pink2:#ffd9e7;--deep:#e2508a;--blk:#1f1519;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:radial-gradient(circle at 12px 12px,#ffd3e3 2px,transparent 2.5px);background-size:34px 34px;color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:18px 14px 40px}
+.hand{font-family:"Gaegu",cursive}
+.frame{position:relative;margin:26px 6px 18px;padding:30px 18px 20px;background:var(--card);border:3px solid var(--blk);border-radius:22px;box-shadow:0 0 0 6px var(--pink),0 0 0 9px var(--blk),0 12px 28px #e2508a33;text-align:center}
+.frame .ear{position:absolute;top:-30px;width:44px;height:40px}
+.frame .ear.l{left:-6px}.frame .ear.r{right:-6px;transform:scaleX(-1)}
+.frame .bow{position:absolute;left:50%;top:-34px;transform:translateX(-50%);width:92px;height:52px}
+h1{font-family:"Gaegu",cursive;font-weight:700;font-size:40px;line-height:1.05;margin:6px 0 4px;letter-spacing:-.5px}
+.sub{color:var(--soft);font-size:15px;margin:0}
+.dots{color:var(--deep);font-size:14px;letter-spacing:4px;margin:4px 0 0}
+.sec{background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:16px 14px;margin-top:16px}
+.sec h2{font-family:"Gaegu",cursive;font-size:24px;margin:0 0 10px;line-height:1.1}
+.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.who button{font:inherit;border:2px solid var(--pink2);background:#fff;border-radius:16px;min-height:72px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);transition:transform .15s}
+.who button svg{width:26px;height:20px}
+.who button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#fff);transform:translateY(-2px);box-shadow:0 4px 0 var(--c)}
+.who button span{font-size:15px}
+.hint{font-size:13px;color:var(--soft);margin:10px 0 0}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head h2{margin:0}
+.nav{width:44px;height:44px;border-radius:50%;border:2px solid var(--pink);background:#fff;font-size:20px;color:var(--ink);cursor:pointer}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wk div{text-align:center;font-size:13px;color:var(--soft);padding:2px 0}
+.wk div:first-child{color:var(--deep)}
+.day{position:relative;aspect-ratio:1/1.12;border-radius:14px;border:2px solid #ffe6ef;background:#fffafc;font:inherit;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;color:var(--ink)}
+.day .n{font-family:"Gaegu",cursive;font-size:19px;font-weight:700;line-height:1}
+.day.sun .n{color:var(--deep)}
+.day.past{opacity:.35;cursor:default}
+.day.empty{visibility:hidden}
+.day.today{border-color:var(--blk)}
+.day.mine{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}
+.day.mine.maybe{border-style:dashed}
+.day.all{background:linear-gradient(160deg,#ffc6dc,#ff9fc4);border-color:var(--deep)}
+.day.all .n{color:#fff}
+.day .crown{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:22px;height:14px;display:none}
+.day.all .crown{display:block}
+.hearts{display:flex;gap:1px;justify-content:center;height:11px}
+.hearts svg{width:10px;height:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--soft)}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+.pick{padding:12px 4px;border-top:1.5px dashed var(--pink2)}
+.pick:first-of-type{border-top:0}
+.pick .row{display:flex;align-items:center;gap:10px}
+.pick .d{font-family:"Gaegu",cursive;font-size:22px;font-weight:700;white-space:nowrap;width:5.6em}
+.pick .ppl{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.pick .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:var(--soft)}
+.pick .acts span{white-space:nowrap;background:#fff6fa;border-radius:8px;padding:1px 8px}
+.pick .acts span.top{background:var(--blk);color:#fff}
+.chip{font-size:13px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 26%,#fff);border:1.5px solid var(--c);white-space:nowrap}
+.chip.m{background:#fff;border-style:dashed}
+.cnt{font-family:"Gaegu",cursive;font-size:20px;white-space:nowrap}
+.cnt.full{color:var(--deep);font-weight:700}
+.empty-msg{color:var(--soft);font-size:15px;text-align:center;padding:14px 0 4px;margin:0}
+.copy{width:100%;margin-top:12px;min-height:48px;border-radius:999px;border:0;background:var(--deep);color:#fff;font:inherit;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #a8305f}
+.copy:active{transform:translateY(2px);box-shadow:0 2px 0 #a8305f}
+textarea.fallback{width:100%;margin-top:10px;min-height:120px;font:14px/1.5 inherit;border-radius:12px;border:2px solid var(--pink);padding:10px;display:none}
+.status{text-align:center;font-size:13px;color:var(--soft);margin:14px 0 0}
+.reset{background:none;border:0;color:var(--soft);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px 0;margin-top:4px}
+[hidden]{display:none!important}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:#3b243155;opacity:0;pointer-events:none;transition:opacity .2s;z-index:7}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;border:3px solid var(--blk);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;z-index:8;max-height:88vh;overflow-y:auto;box-shadow:0 -6px 0 var(--pink)}
+.sheet.open{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--pink);margin:0 auto 8px}
+.sheet h3{font-family:"Gaegu",cursive;font-size:30px;margin:0;line-height:1.1;text-align:center}
+.slabel{font-size:14px;color:var(--soft);margin:14px 0 6px}
+.opts{display:grid;gap:8px}
+.opts.st{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.act{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts button{font:inherit;min-height:48px;border-radius:16px;border:2px solid var(--pink2);background:#fff;color:var(--ink);cursor:pointer;padding:6px}
+.opts button .e{font-size:20px;display:block;line-height:1.2}
+.opts.act button{display:flex;align-items:center;justify-content:center;gap:6px}
+.opts.act button .e{display:inline}
+.opts button.on{border-color:var(--c,var(--deep));background:color-mix(in srgb,var(--c,var(--deep)) 18%,#fff);font-weight:700}
+.opts.st button.on[data-s="n"]{border-color:var(--soft);background:#f5eef1}
+.opts.act.off{opacity:.4;pointer-events:none}
+.others{margin-top:14px;border-top:1.5px dashed var(--pink2);padding-top:10px;font-size:14px}
+.others div{display:flex;gap:8px;align-items:baseline;padding:3px 0}
+.others b{font-weight:400;white-space:nowrap}
+.others span{color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--blk);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:360px){h1{font-size:34px}.day .n{font-size:17px}.hearts svg{width:8px;height:8px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="heart" viewBox="0 0 20 18"><path d="M10 17S1 11.3 1 5.6C1 2.9 3.1 1 5.6 1 7.4 1 9 2 10 3.6 11 2 12.6 1 14.4 1 16.9 1 19 2.9 19 5.6 19 11.3 10 17 10 17Z"/></symbol>
+    <symbol id="crown" viewBox="0 0 30 20"><path d="M2 17 4 5l6 6 5-9 5 9 6-6 2 12Z" stroke="#1f1519" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15" cy="2.5" r="2" fill="#fff" stroke="#1f1519" stroke-width="1.2"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="frame">
+    <svg class="ear l" viewBox="0 0 44 40"><path d="M6 38 10 4l26 22Z" fill="#1f1519"/><path d="M13 30l2-17 12 11Z" fill="#ffb3cf"/></svg>
+    <svg class="ear r" viewBox="0 0 44 40"><path d="M6 38 10 4l26 22Z" fill="#1f1519"/><path d="M13 30l2-17 12 11Z" fill="#ffb3cf"/></svg>
+    <svg class="bow" viewBox="0 0 92 52">
+      <path d="M46 26C34 8 10 2 6 12s4 26 40 14Z" fill="#1f1519"/>
+      <path d="M46 26C58 8 82 2 86 12s-4 26-40 14Z" fill="#1f1519"/>
+      <path d="M40 28 28 50l8-2 4 4 6-24Zm12 0 12 22-8-2-4 4-6-24Z" fill="#1f1519"/>
+      <path d="M18 14c8 0 16 4 22 10M74 14c-8 0-16 4-22 10" stroke="#ffb3cf" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="39" y="18" width="14" height="15" rx="6" fill="#ffb3cf" stroke="#1f1519" stroke-width="2"/>
+    </svg>
+    <p class="dots">♡ ˚ ₊ ‧ ♡ ‧ ₊ ˚ ♡</p>
+    <h1>공주님 소집령</h1>
+    <p class="sub">되는 날 누르고, 뭐 할지도 골라줘요</p>
+  </header>
+
+
+  <div id="app">
+  <section class="sec">
+    <h2>나는 어떤 공주?</h2>
+    <div class="who" id="who"></div>
+    <p class="hint" id="hint">먼저 내 이름을 골라줘!</p>
+  </section>
+
+  <section class="sec">
+    <div class="cal-head">
+      <button class="nav" id="prev" aria-label="이전 달">‹</button>
+      <h2 class="hand" id="month"></h2>
+      <button class="nav" id="next" aria-label="다음 달">›</button>
+    </div>
+    <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend" id="legend"></div>
+    <button class="reset" id="reset">이번 달 내 선택 지우기</button>
+  </section>
+
+  <section class="sec">
+    <h2>♛ 추천 약속 날짜</h2>
+    <div id="picks"></div>
+    <button class="copy" id="copy">단톡방에 보낼 문구 복사하기</button>
+    <textarea class="fallback" id="fallback" readonly></textarea>
+  </section>
+  </div>
+
+  <p class="status" id="status">공주님들 일정 불러오는 중…</p>
+</div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sDate">
+  <div class="grab"></div>
+  <h3 id="sDate"></h3>
+  <p class="slabel">이 날 나는?</p>
+  <div class="opts st" id="sStat">
+    <button data-s="y"><span class="e">♡</span>가능해</button>
+    <button data-s="m"><span class="e">△</span>애매해</button>
+    <button data-s="n"><span class="e">✕</span>안 돼</button>
+  </div>
+  <p class="slabel">뭐 하고 싶어? (여러 개 골라도 돼)</p>
+  <div class="opts act" id="sAct"></div>
+  <div class="others" id="sOthers"></div>
+  <button class="copy" id="sDone">완료</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const M=[
+  {id:"hk",name:"호경",c:"#6ec4f0"},
+  {id:"hh",name:"환희",c:"#ffa8c8"},
+  {id:"hb",name:"현빈",c:"#ff2e8b"},
+  {id:"hw",name:"혜원",c:"#bb9cff"}
+];
+const A=[
+  {id:"bap",t:"밥만 먹자",s:"밥",e:"🍚"},
+  {id:"sul",t:"술 먹자",s:"술",e:"🍻"},
+  {id:"cafe",t:"카페 가자",s:"카페",e:"☕"},
+  {id:"stay",t:"1박 하자",s:"1박",e:"🌙"}
+];
+const AID=new Set(A.map(a=>a.id)),aBy=Object.fromEntries(A.map(a=>[a.id,a]));
+const byId=Object.fromEntries(M.map(m=>[m.id,m]));
+const WD=["일","월","화","수","목","금","토"];
+const state={hk:{},hh:{},hb:{},hw:{}};
+const $=s=>document.getElementById(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let me=store.get("pm-me");if(!byId[me])me=null;
+const now=new Date();
+const todayKey=key(now.getFullYear(),now.getMonth(),now.getDate());
+let vy=now.getFullYear(),vm=now.getMonth();
+let readOnly=false,openKey=null;
+
+function key(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function norm(v){
+  if(v==="y"||v==="m")return {s:v,a:[]};
+  if(v&&typeof v==="object"&&(v.s==="y"||v.s==="m"))return {s:v.s,a:Array.isArray(v.a)?[...new Set(v.a.filter(x=>AID.has(x)))]:[]};
+  return null;
+}
+function clean(days){const o={};if(days&&typeof days==="object")for(const k in days){const n=norm(days[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&n)o[k]=n}return o}
+const st=(id,k)=>state[id][k]?state[id][k].s:null;
+function heart(c,fill){return `<svg viewBox="0 0 20 18"><use href="#heart" fill="${fill?c:"#fff"}" stroke="${c}" stroke-width="${fill?0:2.4}"/></svg>`}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800)}
+function label(k){const [y,m,d]=k.split("-").map(Number);return `${m}월 ${d}일 (${WD[new Date(y,m-1,d).getDay()]})`}
+
+function renderWho(){
+  $("who").innerHTML=M.map(m=>`<button data-id="${m.id}" style="--c:${m.c}" class="${me===m.id?"on":""}"><svg viewBox="0 0 30 20"><use href="#crown" fill="${m.c}"/></svg><span>${m.name}</span></button>`).join("");
+  $("legend").innerHTML=M.map(m=>`<span><b style="background:${m.c}"></b>${m.name}</span>`).join("")+`<span>속 빈 하트 = 애매</span>`;
+  $("hint").textContent=me?(readOnly?"보기 전용이라 선택은 저장되지 않아요":`${byId[me].name} 공주 모드! 날짜를 누르면 되는지, 뭐 할지 고를 수 있어`):"먼저 내 이름을 골라줘!";
+}
+
+function renderCal(){
+  $("month").textContent=`${vy}년 ${vm+1}월`;
+  const first=new Date(vy,vm,1).getDay(),last=new Date(vy,vm+1,0).getDate();
+  let h="";
+  for(let i=0;i<first;i++)h+=`<div class="day empty"></div>`;
+  for(let d=1;d<=last;d++){
+    const k=key(vy,vm,d),past=k<todayKey,wd=(first+d-1)%7;
+    const yes=M.filter(m=>st(m.id,k)==="y");
+    const my=me?st(me,k):null;
+    const cls=["day"];
+    if(wd===0)cls.push("sun");if(past)cls.push("past");if(k===todayKey)cls.push("today");
+    if(yes.length===4)cls.push("all");
+    if(my){cls.push("mine");if(my==="m")cls.push("maybe")}
+    const hs=M.map(m=>st(m.id,k)?heart(m.c,st(m.id,k)==="y"):"").join("");
+    h+=`<button class="${cls.join(" ")}" data-k="${k}" style="--c:${me?byId[me].c:"#ffb3cf"}" ${past?"disabled":""} aria-label="${vm+1}월 ${d}일, ${yes.length}명 가능"><svg class="crown" viewBox="0 0 30 20"><use href="#crown" fill="#ffd54a"/></svg><span class="n">${d}</span><span class="hearts">${hs}</span></button>`;
+  }
+  $("grid").innerHTML=h;
+}
+
+function tally(k){
+  const c={};M.forEach(m=>{const v=state[m.id][k];if(v)v.a.forEach(a=>c[a]=(c[a]||0)+1)});
+  return A.filter(a=>c[a.id]).map(a=>({...a,n:c[a.id]})).sort((x,y)=>y.n-x.n);
+}
+function ranked(){
+  const all=new Set();M.forEach(m=>Object.keys(state[m.id]).forEach(k=>all.add(k)));
+  return [...all].filter(k=>k>=todayKey).map(k=>({k,y:M.filter(m=>st(m.id,k)==="y"),mb:M.filter(m=>st(m.id,k)==="m"),t:tally(k)}))
+    .filter(r=>r.y.length+r.mb.length>=2)
+    .sort((a,b)=>b.y.length-a.y.length||b.mb.length-a.mb.length||(a.k<b.k?-1:1)).slice(0,5);
+}
+
+function renderPicks(){
+  const r=ranked();
+  if(!r.length){$("picks").innerHTML=`<p class="empty-msg">아직 2명 이상 겹치는 날이 없어요.<br>다들 되는 날을 눌러줘 ♡</p>`;return}
+  $("picks").innerHTML=r.map(x=>{
+    const full=x.y.length===4;
+    const chips=x.y.map(m=>`<span class="chip" style="--c:${m.c}">${m.name}</span>`).join("")+x.mb.map(m=>`<span class="chip m" style="--c:${m.c}">${m.name}?</span>`).join("");
+    const top=x.t.length?x.t[0].n:0;
+    const acts=x.t.length?`<div class="acts">${x.t.map(a=>`<span class="${a.n===top?"top":""}">${a.e} ${a.s} ${a.n}</span>`).join("")}</div>`:"";
+    return `<div class="pick"><div class="row"><span class="d">${label(x.k)}</span><span class="ppl">${chips}</span><span class="cnt ${full?"full":""}">${full?"♛ 전원":x.y.length+"/4"}</span></div>${acts}</div>`;
+  }).join("");
+}
+
+function renderSheet(){
+  if(!openKey)return;
+  const k=openKey,mine=state[me][k];
+  $("sDate").textContent=label(k);
+  const c=byId[me].c;
+  [...$("sStat").children].forEach(b=>{b.style.setProperty("--c",c);b.classList.toggle("on",(mine?mine.s:"n")===b.dataset.s)});
+  $("sAct").innerHTML=A.map(a=>`<button data-a="${a.id}" style="--c:${c}" class="${mine&&mine.a.includes(a.id)?"on":""}"><span class="e">${a.e}</span>${a.t}</button>`).join("");
+  const rows=M.filter(m=>m.id!==me).map(m=>{
+    const v=state[m.id][k];
+    const txt=v?(v.s==="y"?"가능":"애매")+(v.a.length?" · "+v.a.map(x=>aBy[x].e+" "+aBy[x].s).join(", "):""):"아직 안 골랐어";
+    return `<div><b style="color:${m.c}">●</b><b>${m.name}</b><span>${txt}</span></div>`;
+  }).join("");
+  $("sOthers").innerHTML=rows;
+}
+function openSheet(k){openKey=k;renderSheet();$("sheet").classList.add("open");$("sheetBg").classList.add("open");$("sDone").focus({preventScroll:true})}
+function closeSheet(){openKey=null;$("sheet").classList.remove("open");$("sheetBg").classList.remove("open")}
+function render(){renderWho();renderCal();renderPicks();renderSheet()}
+
+const DB="https://princess-plan-default-rtdb.asia-southeast1.firebasedatabase.app";
+let writing=false,dirty=false,timer=null,retry=0;
+function applyRemote(p){
+  p=(p&&typeof p==="object")?p:{};
+  M.forEach(m=>{if(m.id===me&&(writing||dirty||timer))return;state[m.id]=clean(p[m.id]&&p[m.id].days)});
+  render();
+}
+async function pull(){
+  try{const r=await fetch(DB+"/plan.json",{cache:"no-store"});if(!r.ok)throw 0;applyRemote(await r.json());setStatus("♡ 공주님들 일정이 실시간으로 반영돼요 ♡")}
+  catch(e){setStatus("연결이 잠깐 안 돼요. 조금 있다 다시 불러올게요")}
+}
+function queueSave(){clearTimeout(timer);timer=setTimeout(()=>{timer=null;save()},500)}
+async function save(){
+  if(!me)return;
+  if(writing){dirty=true;return}
+  writing=true;const who=me;
+  try{
+    const r=await fetch(DB+"/plan/"+who+".json",{method:"PUT",body:JSON.stringify({at:Date.now(),days:JSON.parse(JSON.stringify(state[who]))})});
+    if(!r.ok)throw 0;retry=0;setStatus("♡ 저장 완료! ♡");
+  }catch(e){
+    if(retry++<2)setTimeout(()=>{dirty=true;if(!writing)save()},1500);
+    else{retry=0;setStatus("저장이 잠깐 안 됐어요. 다시 눌러줘!")}
+  }
+  writing=false;if(dirty){dirty=false;save()}
+}
+function live(){
+  pull();
+  try{
+    const es=new EventSource(DB+"/plan.json");
+    let t=null;const kick=()=>{clearTimeout(t);t=setTimeout(pull,300)};
+    es.addEventListener("put",kick);es.addEventListener("patch",kick);
+  }catch(e){}
+  setInterval(pull,30000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+}
+function setStatus(t){$("status").textContent=t}
+function changed(){renderCal();renderPicks();renderSheet();queueSave()}
+
+$("who").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;me=b.dataset.id;store.set("pm-me",me);render();toast(`${byId[me].name} 공주님 어서 오세요 ♡`)});
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest("button.day");if(!b||b.disabled)return;
+  if(!me){toast("먼저 내 이름부터 골라줘!");$("who").scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(readOnly){toast("보기 전용이에요");return}
+  openSheet(b.dataset.k);
+});
+$("sStat").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!openKey)return;
+  const s=b.dataset.s,cur=state[me][openKey];
+  if(s==="n")delete state[me][openKey];
+  else state[me][openKey]={s,a:cur?cur.a:[]};
+  changed();
+});
+$("sAct").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!openKey)return;
+  const a=b.dataset.a;let cur=state[me][openKey];
+  if(!cur){cur=state[me][openKey]={s:"y",a:[]}}
+  cur.a=cur.a.includes(a)?cur.a.filter(x=>x!==a):[...cur.a,a];
+  changed();
+});
+$("sDone").addEventListener("click",closeSheet);
+$("sheetBg").addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+$("prev").addEventListener("click",()=>{if(--vm<0){vm=11;vy--}renderCal()});
+$("next").addEventListener("click",()=>{if(++vm>11){vm=0;vy++}renderCal()});
+$("reset").addEventListener("click",()=>{
+  if(!me||readOnly)return;const p=key(vy,vm,1).slice(0,7);let n=0;
+  for(const k in state[me])if(k.startsWith(p)){delete state[me][k];n++}
+  if(n){changed();renderWho();toast(`${vm+1}월 선택을 지웠어요`)}
+});
+$("copy").addEventListener("click",async()=>{
+  const r=ranked();
+  let t="👑 공주님 소집령 결과 👑\n";
+  t+=r.length?r.map(x=>{
+    let s=`${x.y.length===4?"♛ ":"· "}${label(x.k)} - ${x.y.map(m=>m.name).join(", ")}${x.mb.length?" (애매: "+x.mb.map(m=>m.name).join(", ")+")":""}`;
+    if(x.t.length)s+=`\n   ${x.t.map(a=>`${a.e}${a.s} ${a.n}`).join("  ")}`;
+    return s;
+  }).join("\n"):"아직 겹치는 날이 없어요 🥲";
+  const miss=M.filter(m=>!Object.keys(state[m.id]).some(k=>k>=todayKey));
+  if(miss.length)t+=`\n\n아직 안 고른 공주: ${miss.map(m=>m.name).join(", ")} 얼른 골라줘💗`;
+  try{await navigator.clipboard.writeText(t);toast("복사 완료! 단톡방에 붙여넣어줘")}
+  catch(e){const f=$("fallback");f.value=t;f.style.display="block";f.select();toast("아래 글을 길게 눌러 복사해줘")}
+});
+
+render();live();
+}
+</script>
+</body>
+</html>
